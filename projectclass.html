@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Group Project Portal</title>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Feather Icons -->
+  <script src="https://unpkg.com/feather-icons"></script>
+
+  <style>
+    :root {
+      --primary: #6C5CE7;
+      --primary-dark: #5a4fcf;
+      --danger: #e74c3c;
+      --danger-dark: #c0392b;
+      --bg: #f0f2f5;
+      --card: #ffffff;
+      --text: #2d3436;
+      --muted: #636e72;
+      --border: #dfe6e9;
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; font-family:'Poppins',Arial,sans-serif; }
+    body { 
+      background: linear-gradient(135deg, #dfe9f3 0%, #ffffff 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+      transition: background .3s;
+    }
+    .container { 
+      max-width: 900px; 
+      margin:auto; 
+      background: var(--card); 
+      border-radius: 16px; 
+      overflow:hidden;
+      box-shadow: 0 12px 30px rgba(0,0,0,.08);
+    }
+
+    /* Header */
+    header {
+      background: var(--primary);
+      color:#fff;
+      padding:20px;
+      text-align:center;
+      position:relative;
+    }
+    header h1 { margin:0; font-weight:600; font-size:1.8rem; }
+    .theme-toggle {
+      position:absolute; top:18px; right:20px; background:none; border:none; cursor:pointer; color:#fff;
+    }
+
+    /* Forms */
+    .form-group { position:relative; margin-bottom:1rem; }
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      width:100%; padding:14px 14px 14px 44px; border:2px solid var(--border); border-radius:10px;
+      font-size:1rem; transition:border .3s,box-shadow .3s;
+    }
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus { border-color:var(--primary); box-shadow:0 0 0 3px rgba(108,92,231,.2); outline:none; }
+    .form-group label {
+      position:absolute; left:44px; top:50%; transform:translateY(-50%); color:var(--muted);
+      font-size:.9rem; pointer-events:none; transition:.2s;
+    }
+    .form-group input:focus ~ label,
+    .form-group input:not(:placeholder-shown) ~ label,
+    .form-group textarea:focus ~ label,
+    .form-group textarea:not(:placeholder-shown) ~ label,
+    .form-group select:focus ~ label,
+    .form-group select:not(:placeholder-shown) ~ label { top: -8px; left:12px; font-size:.75rem; background:var(--card); padding:0 6px; color:var(--primary); }
+
+    .form-group i { position:absolute; left:14px; top:50%; transform:translateY(-50%); color:var(--muted); }
+
+    /* Buttons */
+    button {
+      border:none; border-radius:10px; cursor:pointer; font-weight:600; transition:.3s;
+      display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color:#fff; padding:10px 20px; font-size:0.95rem;
+    }
+    .btn-primary:hover { transform:translateY(-2px); box-shadow:0 6px 12px rgba(108,92,231,.3); }
+    .btn-danger { background:#e74c3c; color:#fff; padding:10px 20px; }
+    .btn-danger:hover { background:var(--danger-dark); }
+    .btn-sm { padding:6px 12px; font-size:0.85rem; }
+
+    /* Sections */
+    .section {
+      background:var(--card);
+      margin:20px; padding:20px; border-radius:12px;
+      box-shadow:0 4px 12px rgba(0,0,0,.05);
+      animation:fadeIn .4s ease-out;
+    }
+    .section h2 { margin-bottom:12px; color:var(--primary); font-weight:600; }
+
+    /* List items */
+    .list .item {
+      background:#fafafa; padding:14px; margin:10px 0; border-radius:10px;
+      border:1px solid var(--border); display:flex; flex-wrap:wrap; gap:12px;
+      align-items:center; justify-content:space-between;
+      transition:transform .2s,box-shadow .2s;
+    }
+    .list .item:hover { transform:translateY(-2px); box-shadow:0 6px 15px rgba(0,0,0,.08); }
+
+    .review { display:flex; flex-wrap:wrap; gap:8px; width:100%; margin-top:8px; }
+    .review input,.review textarea { flex:1; min-width:140px; }
+
+    .hidden { display:none; }
+
+    /* Utility */
+    .text-center { text-align:center; }
+    .mt-1 { margin-top:1rem; }
+    .mb-1 { margin-bottom:1rem; }
+    .w-100 { width:100%; }
+
+    @keyframes fadeIn { from{opacity:0;transform:translateY(10px);} to{opacity:1;transform:none;} }
+
+    /* Dark mode */
+    body.dark {
+      --bg: #1a1a2e;
+      --card: #16213e;
+      --text: #dfe6e9;
+      --muted: #b2bec3;
+      --border: #2d3436;
+    }
+    body.dark .container { background:var(--card); }
+    body.dark .section { background:var(--card); }
+    body.dark .list .item { background:#0f3460; border-color:#2d3436; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header>
+      <h1>Group Project Portal</h1>
+      <button class="theme-toggle" onclick="toggleDark()"><i data-feather="moon"></i></button>
+    </header>
+
+    <!-- AUTH -->
+    <div id="auth" class="section">
+      <div class="form-group">
+        <i data-feather="mail"></i>
+        <input type="email" id="email" placeholder=" " />
+        <label>Email</label>
+      </div>
+      <div class="form-group">
+        <i data-feather="lock"></i>
+        <input type="password" id="password" placeholder=" " />
+        <label>Password</label>
+      </div>
+      <div class="form-group">
+        <i data-feather="user"></i>
+        <select id="type"><option value="student">Student</option><option value="teacher">Teacher</option></select>
+        <label>User Type</label>
+      </div>
+
+      <div class="text-center mt-1">
+        <button class="btn-primary w-100" onclick="signup()"><i data-feather="user-plus"></i> Signup</button>
+        <button class="btn-primary w-100 mt-1" onclick="login()"><i data-feather="log-in"></i> Login</button>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="dashboard" class="hidden">
+      <div class="section text-center">
+        <h1 id="welcome"></h1>
+        <button class="btn-danger" onclick="logout()"><i data-feather="log-out"></i> Sign Out</button>
+      </div>
+      <div id="content"></div>
+    </div>
+  </div>
+
+  <script>
+    // ==== ICONS ====
+    feather.replace({ width: 18, height: 18 });
+
+    // ==== DARK MODE ====
+    function toggleDark() {
+      document.body.classList.toggle('dark');
+      const icon = document.querySelector('.theme-toggle i');
+      icon.setAttribute('data-feather', document.body.classList.contains('dark') ? 'sun' : 'moon');
+      feather.replace();
+    }
+
+    // ==== LOCAL STORAGE DB ====
+    const DB = {
+      users: JSON.parse(localStorage.getItem('users')) || [],
+      classes: JSON.parse(localStorage.getItem('classes')) || [],
+      groups: JSON.parse(localStorage.getItem('groups')) || [],
+      assignments: JSON.parse(localStorage.getItem('assignments')) || [],
+      submissions: JSON.parse(localStorage.getItem('submissions')) || [],
+      enrollments: JSON.parse(localStorage.getItem('enrollments')) || []
+    };
+    function save(){ Object.keys(DB).forEach(k=>localStorage.setItem(k,JSON.stringify(DB[k]))); }
+
+    let currentUser = null;
+
+    // ==== AUTH ====
+    function signup(){
+      const email=document.getElementById('email').value.trim(),
+            pwd=document.getElementById('password').value,
+            type=document.getElementById('type').value;
+      if(!email||!pwd) return alert('Fill all fields');
+      if(DB.users.some(u=>u.email===email)) return alert('Email exists');
+      const user={id:Date.now(),email,password:pwd,type};
+      DB.users.push(user); save(); loginUser(user);
+    }
+    function login(){
+      const email=document.getElementById('email').value.trim(),
+            pwd=document.getElementById('password').value;
+      const user=DB.users.find(u=>u.email===email && u.password===pwd);
+      if(!user) return alert('Invalid credentials');
+      loginUser(user);
+    }
+    function loginUser(u){
+      currentUser=u;
+      localStorage.setItem('currentUser',JSON.stringify(u));
+      document.getElementById('auth').classList.add('hidden');
+      document.getElementById('dashboard').classList.remove('hidden');
+      document.getElementById('welcome').textContent=`Welcome, ${u.email} (${u.type})`;
+      renderDashboard();
+    }
+    function logout(){
+      if(confirm('Sign out?')){
+        currentUser=null;
+        localStorage.removeItem('currentUser');
+        document.getElementById('auth').classList.remove('hidden');
+        document.getElementById('dashboard').classList.add('hidden');
+        document.getElementById('content').innerHTML='';
+        document.getElementById('email').value='';
+        document.getElementById('password').value='';
+        alert('Signed out!');
+      }
+    }
+
+    function clearAllData() {
+      if (confirm('WARNING: This will DELETE ALL data (users, classes, groups, assignments, submissions, login).\n\nAre you sure?')) {
+        localStorage.clear();
+        Object.keys(DB).forEach(key => DB[key] = []);
+        save();
+        currentUser = null;
+        document.getElementById('auth').classList.remove('hidden');
+        document.getElementById('dashboard').classList.add('hidden');
+        document.getElementById('content').innerHTML = '';
+        alert('All data cleared! You can now signup/login as a new user.');
+      }
+    }
+
+    // ==== RENDER ====
+    function renderDashboard(){
+      const c=document.getElementById('content'); c.innerHTML='';
+      currentUser.type==='teacher'?renderTeacher():renderStudent();
+    }
+
+    // ==== TEACHER ====
+    function renderTeacher(){
+      const c=document.getElementById('content');
+      c.innerHTML=`
+        <div class="section"><h2>Create Class</h2>
+          <div class="form-group"><i data-feather="book"></i><input id="c-name" placeholder=" "/><label>Class Name</label></div>
+          <div class="form-group"><i data-feather="hash"></i><input id="c-id" placeholder=" "/><label>Class ID (e.g. c1)</label></div>
+          <button class="btn-primary" onclick="createClass()"><i data-feather="plus"></i> Create</button>
+          <div id="classes-list" class="list mt-1"></div>
+        </div>
+
+        <div class="section"><h2>Create Group</h2>
+          <div class="form-group"><i data-feather="users"></i><input id="g-name" placeholder=" "/><label>Group Name</label></div>
+          <div class="form-group"><i data-feather="tag"></i><input id="g-id" placeholder=" "/><label>Group ID (e.g. g1)</label></div>
+          <div class="form-group"><i data-feather="book-open"></i><input id="g-class" placeholder=" "/><label>Class ID</label></div>
+          <div class="form-group"><i data-feather="mail"></i><textarea id="g-emails" placeholder=" "></textarea><label>Student e-mails (comma‑separated)</label></div>
+          <button class="btn-primary" onclick="createGroup()"><i data-feather="user-plus"></i> Create Group</button>
+        </div>
+
+        <div class="section"><h2>Create Assignment</h2>
+          <div class="form-group"><i data-feather="file-text"></i><input id="a-title" placeholder=" "/><label>Title</label></div>
+          <div class="form-group"><i data-feather="align-left"></i><textarea id="a-desc" placeholder=" "></textarea><label>Description</label></div>
+          <div class="form-group"><i data-feather="tag"></i><input id="a-group" placeholder=" "/><label>Group ID</label></div>
+          <div class="form-group"><i data-feather="hash"></i><input id="a-id" placeholder=" "/><label>Assignment ID (e.g. a1)</label></div>
+          <button class="btn-primary" onclick="createAssignment()"><i data-feather="plus"></i> Create</button>
+        </div>
+
+        <div class="section"><h2>Submissions to Review</h2>
+          <button class="btn-primary btn-sm" onclick="loadTeacherSubs()"><i data-feather="refresh-cw"></i> Refresh</button>
+          <div id="teacher-subs" class="list mt-1"></div>
+        </div>
+
+        <div class="section"><h2>Students Enrolled in My Classes</h2>
+          <button class="btn-primary btn-sm" onclick="loadEnrolledStudents()"><i data-feather="refresh-cw"></i> Refresh List</button>
+          <div id="enrolled-list" class="list mt-1"></div>
+        </div>
+
+        <!-- CLEAR ALL DATA - ONLY FOR TEACHER -->
+        <div class="section text-center">
+          <button class="btn-danger w-100" onclick="clearAllData()">
+            <i data-feather="alert-triangle"></i> Clear All Data & Start Fresh
+          </button>
+          <small style="color:var(--muted);margin-top:8px;display:block;">
+            Warning: This will delete ALL users, classes, groups, assignments, and submissions.
+          </small>
+        </div>
+      `;
+      feather.replace();
+      loadClasses(); loadEnrolledStudents();
+    }
+
+    // [Rest of teacher functions: createClass, loadClasses, deleteClass, etc. - unchanged]
+    function createClass(){
+      const name=document.getElementById('c-name').value,
+            classId=document.getElementById('c-id').value;
+      if(!name||!classId) return alert('Fill all');
+      if(DB.classes.some(c=>c.classId===classId)) return alert('Class ID exists');
+      DB.classes.push({id:Date.now(),name,classId,teacherId:currentUser.id});
+      save(); loadClasses();
+    }
+
+    function loadClasses(){
+      const list=document.getElementById('classes-list');
+      const mine=DB.classes.filter(c=>c.teacherId===currentUser.id);
+      list.innerHTML=mine.map(c=>`
+        <div class="item">
+          <div><strong>${c.name}</strong> (${c.classId})</div>
+          <button class="btn-danger btn-sm" onclick="deleteClass(${c.id})"><i data-feather="trash-2"></i> Delete</button>
+        </div>
+      `).join('') || '<p>No classes yet.</p>';
+      feather.replace();
+    }
+
+    function deleteClass(classId){
+      const cls = DB.classes.find(c => c.id === classId);
+      if (!cls || cls.teacherId !== currentUser.id) return alert('Unauthorized');
+      if (!confirm(`Delete class "${cls.name}" (${cls.classId})?\nAll groups, assignments, submissions, enrollments will be removed.`)) return;
+
+      DB.enrollments = DB.enrollments.filter(e => e.classId !== classId);
+      const groupIds = DB.groups.filter(g => g.classId === classId).map(g => g.id);
+      DB.groups = DB.groups.filter(g => g.classId !== classId);
+      const assignIds = DB.assignments.filter(a => groupIds.includes(a.groupId)).map(a => a.id);
+      DB.assignments = DB.assignments.filter(a => !groupIds.includes(a.groupId));
+      DB.submissions = DB.submissions.filter(s => !assignIds.includes(s.assignmentId));
+      DB.classes = DB.classes.filter(c => c.id !== classId);
+
+      save(); loadClasses(); loadEnrolledStudents();
+      alert('Class deleted.');
+    }
+
+    function createGroup(){
+      const name=document.getElementById('g-name').value,
+            groupId=document.getElementById('g-id').value,
+            classId=document.getElementById('g-class').value,
+            emails=document.getElementById('g-emails').value.split(',').map(e=>e.trim()).filter(e=>e);
+      const cls=DB.classes.find(c=>c.classId===classId && c.teacherId===currentUser.id);
+      if(!cls) return alert('Invalid class');
+      const students=DB.users.filter(u=>emails.includes(u.email) && u.type==='student');
+      const enrolled=students.filter(s=>DB.enrollments.some(e=>e.studentId===s.id && e.classId===cls.id));
+      if(enrolled.length===0) return alert('No enrolled students found');
+      DB.groups.push({id:Date.now(),name,groupId,classId:cls.id,studentIds:enrolled.map(s=>s.id)});
+      save(); alert('Group created');
+    }
+
+    function createAssignment(){
+      const title=document.getElementById('a-title').value,
+            desc=document.getElementById('a-desc').value,
+            groupId=document.getElementById('a-group').value,
+            assignId=document.getElementById('a-id').value;
+      const grp=DB.groups.find(g=>g.groupId===groupId);
+      if(!grp) return alert('Group not found');
+      DB.assignments.push({id:Date.now(),title,description:desc,assignmentId:assignId,groupId:grp.id,teacherId:currentUser.id});
+      save(); alert('Assignment created');
+    }
+
+    function loadTeacherSubs(){
+      const list=document.getElementById('teacher-subs');
+      const myGroups=DB.groups.filter(g=>DB.classes.some(c=>c.id===g.classId && c.teacherId===currentUser.id));
+      const myAssigns=DB.assignments.filter(a=>myGroups.some(g=>g.id===a.groupId));
+      const subs=DB.submissions.filter(s=>myAssigns.some(a=>a.id===s.assignmentId));
+      list.innerHTML=subs.map(s=>{
+        const a=DB.assignments.find(x=>x.id===s.assignmentId);
+        const u=DB.users.find(x=>x.id===s.studentId);
+        return `<div class="item">
+          <div><strong>${a.title} (${a.assignmentId})</strong> by ${u.email}<br><em>${s.content}</em></div>
+          <div class="review">
+            <input id="m-${s.id}" placeholder="Marks" value="${s.marks||''}"/>
+            <textarea id="f-${s.id}" placeholder="Feedback">${s.feedback||''}</textarea>
+            <button class="btn-primary btn-sm" onclick="review(${s.id})"><i data-feather="check"></i> Review</button>
+          </div>
+        </div>`;
+      }).join('')||'<p>No submissions</p>';
+      feather.replace();
+    }
+    function review(id){
+      const sub=DB.submissions.find(s=>s.id===id);
+      sub.marks=document.getElementById(`m-${id}`).value;
+      sub.feedback=document.getElementById(`f-${id}`).value;
+      save(); loadTeacherSubs();
+    }
+
+    function loadEnrolledStudents(){
+      const list=document.getElementById('enrolled-list');
+      const myClasses=DB.classes.filter(c=>c.teacherId===currentUser.id);
+      let html = '';
+      myClasses.forEach(cls => {
+        const enrolls = DB.enrollments.filter(e => e.classId === cls.id);
+        const students = enrolls.map(e => DB.users.find(u => u.id === e.studentId)).filter(Boolean);
+        html += `<div class="item">
+          <strong>${cls.name} (${cls.classId})</strong><br>`;
+        if (students.length === 0) html += `<em>No students enrolled yet.</em>`;
+        else html += students.map(s => `→ ${s.email}`).join('<br>');
+        html += `</div>`;
+      });
+      list.innerHTML = html || '<p>You have no classes yet.</p>';
+    }
+
+    // ==== STUDENT ====
+    function renderStudent(){
+      const c=document.getElementById('content');
+      c.innerHTML=`
+        <div class="section"><h2>Join Class</h2>
+          <div class="form-group"><i data-feather="book-open"></i><input id="join-class" placeholder=" "/><label>Class ID (e.g. c1)</label></div>
+          <button class="btn-primary" onclick="joinClass()"><i data-feather="log-in"></i> Join</button>
+        </div>
+
+        <div class="section"><h2>Your Groups & Groupmates</h2>
+          <button class="btn-primary btn-sm" onclick="loadGroups()"><i data-feather="refresh-cw"></i> Refresh</button>
+          <div id="groups-list" class="list mt-1"></div>
+        </div>
+
+        <div class="section"><h2>Assignments</h2>
+          <button class="btn-primary btn-sm" onclick="loadAssignments()"><i data-feather="refresh-cw"></i> Refresh</button>
+          <div id="assign-list" class="list mt-1"></div>
+        </div>
+
+        <div class="section"><h2>Your Submissions</h2>
+          <button class="btn-primary btn-sm" onclick="loadMySubs()"><i data-feather="refresh-cw"></i> Refresh</button>
+          <div id="my-subs" class="list mt-1"></div>
+        </div>
+
+        <div class="section"><h2>Submit</h2>
+          <div class="form-group"><i data-feather="tag"></i><input id="sub-assign" placeholder=" "/><label>Assignment ID (e.g. a1)</label></div>
+          <div class="form-group"><i data-feather="edit"></i><textarea id="sub-content" placeholder=" "></textarea><label>Your answer</label></div>
+          <button class="btn-primary" onclick="submitAssign()"><i data-feather="send"></i> Submit</button>
+        </div>
+      `;
+      feather.replace();
+      loadGroups(); loadAssignments(); loadMySubs();
+    }
+
+    // [Student functions unchanged]
+    function joinClass(){
+      const classId=document.getElementById('join-class').value;
+      const cls=DB.classes.find(c=>c.classId===classId);
+      if(!cls) return alert('Class not found');
+      if(DB.enrollments.some(e=>e.studentId===currentUser.id && e.classId===cls.id)) return alert('Already enrolled');
+      DB.enrollments.push({id:Date.now(),studentId:currentUser.id,classId:cls.id});
+      save(); alert('Joined class');
+    }
+
+    function loadGroups(){
+      const list=document.getElementById('groups-list');
+      const myEnroll=DB.enrollments.filter(e=>e.studentId===currentUser.id).map(e=>e.classId);
+      const myGroups=DB.groups.filter(g=>myEnroll.includes(g.classId) && g.studentIds.includes(currentUser.id));
+      list.innerHTML=myGroups.map(g=>{
+        const cls=DB.classes.find(c=>c.id===g.classId);
+        const mates=g.studentIds
+          .map(id=>DB.users.find(u=>u.id===id))
+          .filter(Boolean)
+          .map(u=>`<strong>${u.email}</strong>`)
+          .join(', ');
+        return `
+          <div class="item">
+            <strong>${g.name} (${g.groupId})</strong> in <em>${cls.name}</em><br>
+            <div style="font-size:0.9rem;color:var(--muted);margin-top:4px;">Groupmates: ${mates || 'Only you'}</div>
+          </div>`;
+      }).join('')||'<p>You are not in any group yet.</p>';
+    }
+
+    function loadAssignments(){
+      const list=document.getElementById('assign-list');
+      const myGroups=DB.groups.filter(g=>g.studentIds.includes(currentUser.id));
+      const assigns=DB.assignments.filter(a=>myGroups.some(g=>g.id===a.groupId));
+      list.innerHTML=assigns.map(a=>`<div class="item"><strong>${a.title} (${a.assignmentId})</strong><br>${a.description}</div>`).join('')||'<p>No assignments</p>';
+    }
+
+    function loadMySubs(){
+      const list=document.getElementById('my-subs');
+      const subs=DB.submissions.filter(s=>s.studentId===currentUser.id);
+      list.innerHTML=subs.map(s=>{
+        const a=DB.assignments.find(x=>x.id===s.assignmentId);
+        return `<div class="item"><strong>${a.title} (${a.assignmentId})</strong><br>${s.content}<br>
+          <small>Marks: ${s.marks||'Pending'} | Feedback: ${s.feedback||'None'}</small></div>`;
+      }).join('')||'<p>No submissions</p>';
+    }
+
+    function submitAssign(){
+      const assignId=document.getElementById('sub-assign').value,
+            content=document.getElementById('sub-content').value;
+      const assign=DB.assignments.find(a=>a.assignmentId===assignId);
+      if(!assign) return alert('Assignment not found');
+      if(DB.submissions.some(s=>s.assignmentId===assign.id && s.studentId===currentUser.id)) return alert('Already submitted');
+      const myGroups=DB.groups.filter(g=>g.studentIds.includes(currentUser.id));
+      if(!myGroups.some(g=>g.id===assign.groupId)) return alert('Not in this group');
+      DB.submissions.push({id:Date.now(),assignmentId:assign.id,studentId:currentUser.id,content,marks:null,feedback:''});
+      save(); loadMySubs(); alert('Submitted');
+    }
+
+    // ==== AUTO LOGIN ====
+    const saved=localStorage.getItem('currentUser');
+    if(saved){
+      currentUser=JSON.parse(saved);
+      document.getElementById('auth').classList.add('hidden');
+      document.getElementById('dashboard').classList.remove('hidden');
+      document.getElementById('welcome').textContent=`Welcome, ${currentUser.email} (${currentUser.type})`;
+      renderDashboard();
+    }
+  </script>
+</body>
+</html>
